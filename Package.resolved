@@ -1,5 +1,5 @@
 {
-  "originHash" : "ce527c4e0b588080795cd2b77c7f9d270c529c7302765a7e748d7c602817e691",
+  "originHash" : "33822fbe30a7eef359f16ea2c8e99524cb9de0ed2e7c8e6f0eb4edfaf5db8af6",
   "pins" : [
     {
       "identity" : "swift-docc-plugin",
@@ -7,7 +7,7 @@
       "location" : "https://github.com/swiftlang/swift-docc-plugin",
       "state" : {
         "branch" : "main",
-        "revision" : "8357c7750dbed168f245f46def146b454d371b1a"
+        "revision" : "4c429d57229d9991a96e2e78f1096b43da3513cb"
       }
     },
     {
@@ -25,7 +25,7 @@
       "location" : "https://github.com/Catterwaul/Thrappture",
       "state" : {
         "branch" : "main",
-        "revision" : "15fbb37bc5c197bd0e97c814becbe677bd9f6561"
+        "revision" : "a3bf7613dc61ae1d0b484c31bfef2c59e5b99d9c"
       }
     }
   ],
