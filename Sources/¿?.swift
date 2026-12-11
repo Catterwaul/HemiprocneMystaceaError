@@ -6,7 +6,7 @@ infix operator ¿?: NilCoalescingPrecedence
 /// - Bug: Autoclosures lose error type information, so `value1` has to be a closure,
 /// not an autoclosure.
 /// - Remark: `shift-option-?` *makes the `¿` symbol.*
-public func ¿? <Value, Error1>(
+public func ¿? <Value: ~Copyable, Error1>(
   _ value0: @autoclosure () throws -> Value,
   _ value1: () throws(Error1) -> Value
 ) throws(Error1) -> Value {
@@ -23,7 +23,7 @@ public func ¿? <Value, Error1>(
 /// - Bug: Autoclosures lose error type information, so `value1` has to be a closure,
 /// not an autoclosure.
 /// - Remark: `shift-option-?` *makes the `¿` symbol.*
-public func ¿? <Value, Error1>(
+public func ¿? <Value: ~Copyable, Error1>(
   _ value0: @autoclosure () async throws -> Value,
   _ value1: () async throws(Error1) -> Value
 ) async throws(Error1) -> Value {
@@ -38,7 +38,7 @@ public func ¿? <Value, Error1>(
 ///   - success: A potentially throwing value to evaluate.
 ///   - transform: A conversion to a different error type.
 /// - Remark: `shift-option-?` *makes the `¿` symbol.*
-public func ¿?<Success, Failure, NewFailure>(
+public func ¿?<Success: ~Copyable, Failure, NewFailure>(
   _ success: @autoclosure () throws(Failure) -> Success,
   _ transform: (Failure) -> NewFailure,
 ) throws(NewFailure) -> Success {
@@ -51,7 +51,7 @@ public func ¿?<Success, Failure, NewFailure>(
 ///   - success: A potentially throwing value to evaluate.
 ///   - transform: A conversion to a different error type.
 /// - Remark: `shift-option-?` *makes the `¿` symbol.*
-public func ¿?<Success, Failure, NewFailure>(
+public func ¿?<Success: ~Copyable, Failure, NewFailure>(
   _ success: @autoclosure () async throws(Failure) -> Success,
   _ transform: (Failure) -> NewFailure,
 ) async throws(NewFailure) -> Success {

@@ -12,7 +12,7 @@
 /// - Important: A crash will occur if `value` throws any type but `Error`.
 /// - Returns: A closure. It will have typed error information, which is good,
 /// but of course will lose argument labels if `value` is a function.
-public func forceCastError<each Input, Value, Error>(
+public func forceCastError<each Input, Value: ~Copyable, Error>(
   to errorType: Error.Type = Error.self,
   _ untypedErrorClosure: @escaping (repeat each Input) throws -> Value
 ) -> (repeat each Input) throws(Error) -> Value {
@@ -34,7 +34,7 @@ public func forceCastError<each Input, Value, Error>(
 /// - Important: A crash will occur if `value` throws any type but `Error`.
 /// - Returns: A closure. It will have typed error information, which is good,
 /// but of course will lose argument labels if `value` is a function.
-public func forceCastError<each Input, Value, Error>(
+public func forceCastError<each Input, Value: ~Copyable, Error>(
   to errorType: Error.Type = Error.self,
   _ value: @escaping (repeat each Input) async throws -> Value
 ) -> (repeat each Input) async throws(Error) -> Value {

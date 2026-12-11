@@ -47,6 +47,13 @@ struct ErrorCoalescingOperatorTests {
       try await (await value) ¿? 🦹.init
     }
   }
+
+  @Test func `A noncopyable value is coalesced`() throws {
+    struct NonCopyableInt: ~Copyable { var value = 0 }
+    struct Error1: Error { }
+    let value = try { () throws(Error1) -> NonCopyableInt in throw Error1() }() ¿? { NonCopyableInt(value: 3) }
+    #expect(value.value == 3)
+  }
 }
 
 private enum 👿: Error { case 👿 }

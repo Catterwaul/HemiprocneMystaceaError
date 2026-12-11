@@ -12,7 +12,7 @@ infix operator ¿!
 ///   - value: A value that might throw an `Error`.
 /// - Important: A crash will occur if `value` throws any type but `Error`.
 /// - Bug: [`errorType` would have to be explicitly provided, if this were a function](https://github.com/swiftlang/swift/issues/75674). So an operator is cleaner.
-public func ¿! <Value, Error>(
+public func ¿! <Value: ~Copyable, Error>(
   value: @autoclosure () throws -> Value,
   errorType: Error.Type
 ) throws(Error) -> Value {
@@ -32,7 +32,7 @@ public func ¿! <Value, Error>(
 ///   - value: A value that might throw an `Error`.
 /// - Important: A crash will occur if `value` throws any type but `Error`.
 /// - Bug: [`errorType` would have to be explicitly provided, if this were a function](https://github.com/swiftlang/swift/issues/75674). So an operator is cleaner.
-public func ¿! <Value, Error>(
+public func ¿! <Value: ~Copyable, Error>(
   value: @autoclosure () async throws -> Value,
   errorType: Error.Type
 ) async throws(Error) -> Value {

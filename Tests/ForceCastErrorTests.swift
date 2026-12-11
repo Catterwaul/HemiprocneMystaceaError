@@ -43,6 +43,12 @@ struct ForceCastErrorTests {
     throwError = forceCastError(throwAny)
     #expect(try await throwError("🐱") == "🐱")
   }
+
+  @Test func `A noncopyable value is retrieved`() throws {
+    struct NonCopyableInt: ~Copyable { var value = 0 }
+    #expect(try (NonCopyableInt(value: 1) ¿! Error.self).value == 1)
+    #expect(try forceCastError(to: Error.self) { NonCopyableInt(value: 2) }().value == 2)
+  }
 }
 
 private struct Error: Swift.Error { }
