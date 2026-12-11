@@ -5,19 +5,19 @@ private import Thrappture
 struct ErrorCoalescingOperatorTests {
   @Test func errorCoalescing() {
     let none: Bool? = .none
-    #expect(try none.get() ¿? { true })
+    #expect(try none.value ¿? { true })
     #expect(throws: Bool?.Nil.self) {
-      try none.get() ¿? none.get
+      try none.value ¿? { try none.value }
     }
 
     struct Error1: Error { }
     #expect(throws: Error1.self) {
-      try none.get() ¿? Error1().throw
+      try none.value ¿? Error1().throw
     }
 
     struct Error2: Error { }
     #expect(throws: Error2.self) {
-      try (none.get() ¿? Error1().throw) ¿? Error2().throw
+      try (none.value ¿? Error1().throw) ¿? Error2().throw
     }
   }
 

@@ -1,36 +1,41 @@
-// swift-tools-version: 6.1
+// swift-tools-version: 6.4
 
 import Foundation // for String.capitalized
 import PackageDescription
 
 _ = Package(
   name: "HemiprocneMystaceaError",
-  platforms: [.iOS(.v13), .macOS(.v10_15)],
-  products: [.library(name: .libraryName, targets: [.libraryName])],
-  dependencies: [Module.ExternalDependency.Swift.docC.package]
+  platforms: [.iOS(.v18), .macOS(.v26)],
+  products: [
+    .library(
+      name: .LibraryName.unsuffixed,
+      targets: [.LibraryName.unsuffixed]
+    )
+  ],
+  dependencies:
+    [Module.ExternalDependency.Swift.docC.package] // Necessary for documentation
     + Set(modules.flatMap(\.externalDependencies)).map(\.package),
   targets: modules.map(\.target)
 )
 
+/// The modules that make up this package.
 var modules: [Module] {
-  [ .init(target: .target(name: .libraryName)),
+  [ .init(target: .target(name: .LibraryName.unsuffixed, path: "Sources")),
     .init(
       target: .testTarget(
         name: .LibraryName.suffixed("Tests")
       ),
-      internalDependencyNames: [.libraryName],
-      externalDependencies: [
-        .Catterwaul.thrappture
-      ]
+      internalDependencyNames: [.LibraryName.unsuffixed],
+      externalDependencies: [.Catterwaul.thrappture]
     )
   ]
 }
 
 extension String {
-  static let libraryName = "HMError"
   enum LibraryName {
+    static let unsuffixed = "HMError"
     static func suffixed(_ suffix: String) -> String {
-      "\(libraryName).\(suffix)"
+      "\(unsuffixed).\(suffix)"
     }
   }
 }
@@ -48,7 +53,7 @@ struct Module {
     externalDependencies: [ExternalDependency] = []
   ) {
     target.dependencies += internalDependencyNames.map(Target.Dependency.init)
-    target.dependencies += externalDependencies.map(\.product)
+    target.dependencies += externalDependencies.flatMap(\.products)
     self.target = target
     self.externalDependencies = externalDependencies
   }
@@ -58,19 +63,22 @@ extension Module {
   /// A repository on GitHub.
   struct ExternalDependency {
     let organization: String
-    let productName: String
     let repositoryName: String
+    let packageNames: [String]
     let branch: String
   }
 }
 
-// MARK: - Module.Dependency
+// MARK: - Module.ExternalDependency
 extension Module.ExternalDependency {
   // MARK: - commonly-used
   enum Swift {
     static var algorithms: Module.ExternalDependency { apple(repositoryName: "algorithms") }
     static var asyncAlgorithms: Module.ExternalDependency { apple(repositoryName: "async-algorithms") }
-    static var numerics: Module.ExternalDependency { apple(repositoryName: "numerics") }
+    static var macros: Module.ExternalDependency {
+      dependency(repositoryName: "syntax", packageNames: ["SyntaxMacros", "CompilerPlugin"])
+    }
+    static var numerics: Module.ExternalDependency { dependency(repositoryName: "numerics") }
     static var collections: Module.ExternalDependency { apple(repositoryName: "collections") }
     static var docC: Module.ExternalDependency { dependency(repositoryName: "docc-plugin") }
 
@@ -79,17 +87,21 @@ extension Module.ExternalDependency {
     }
 
     private static func dependency(
-      organization: String = "swiftlang", repositoryName: String
+      organization: String = "swiftlang", repositoryName: String,
+      packageNames: [String]? = nil
     ) -> Module.ExternalDependency {
       .init(
         organization: organization,
-        productName: repositoryName.split(separator: "-").map(\.capitalized).joined(),
-        repositoryName: "swift-\(repositoryName)"
+        repositoryName: "swift-\(repositoryName)",
+        packageNames:
+          packageNames.map { names in names.map { "Swift\($0)" } }
+          ?? [repositoryName.split(separator: "-").map(\.capitalized).joined()]
       )
     }
   }
 
   enum Catterwaul {
+    static var and: Module.ExternalDependency { dependency(name: "And") }
     static var cast: Module.ExternalDependency { dependency(name: "Cast") }
     static var hmAlgorithms: Module.ExternalDependency { hm("Algorithms") }
     static var hmError: Module.ExternalDependency { hm("Error") }
@@ -110,18 +122,18 @@ extension Module.ExternalDependency {
     ) -> Module.ExternalDependency {
       .init(
         organization: "Catterwaul",
-        productName: name,
         repositoryName: repositoryName ?? name,
+        packageNames: [name],
         branch: branch
       )
     }
   }
 
-  private init(organization: String, productName: String, repositoryName: String, branch: String? = nil) {
+  private init(organization: String, repositoryName: String, packageNames: [String], branch: String? = nil) {
     self.init(
       organization: organization,
-      productName: productName,
       repositoryName: repositoryName,
+      packageNames: packageNames,
       branch: branch ?? "main"
     )
   }
@@ -134,16 +146,16 @@ extension Module.ExternalDependency {
     )
   }
 
-  var product: Target.Dependency {
-    .product(name: productName, package: repositoryName)
+  var products: [Target.Dependency] {
+    packageNames.map { .product(name: $0, package: repositoryName) }
   }
 }
 
 // MARK: Equatable
 extension Module.ExternalDependency: Equatable {
   static func == (dependency0: Self, dependency1: Self) -> Bool {
-    (dependency0.organization, dependency0.productName) ==
-    (dependency1.organization, dependency1.productName)
+    (dependency0.organization, dependency0.repositoryName) ==
+    (dependency1.organization, dependency1.repositoryName)
   }
 }
 
@@ -151,6 +163,6 @@ extension Module.ExternalDependency: Equatable {
 extension Module.ExternalDependency: Hashable {
   func hash(into hasher: inout Hasher) {
     hasher.combine(organization)
-    hasher.combine(productName)
+    hasher.combine(repositoryName)
   }
 }
